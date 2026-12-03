@@ -342,6 +342,29 @@ The residual serial work is small in absolute terms: merging ten Top-10 lists an
 
 If Amdahl's law is applied to **total** time instead of analysis time, the picture is starker. The serial read is 0.873 s of the 1.231 s sequential total, i.e. `f ≈ 0.71`. With p = 8 the best possible total speedup would be `1 / (0.71 + 0.29/8) ≈ 1.34×`; the measured 1.29× is close to that bound. This is the honest headline: parallelising the analysis cannot make the program much faster end-to-end until the input path is parallelised or the file is converted to a faster format (which the project forbids for submitted results).
 
+### 5.5 False sharing, memory bandwidth and cache behaviour
+
+**False sharing experiment.** A separate microbenchmark (`experiments/false_sharing.c`, built with `make false-sharing`) isolates the effect. Each thread increments a counter 100,000,000 times. In the *packed* variant the counters are adjacent `long long` variables, so four or eight counters share one 64-byte line; in the *padded* variant each counter occupies its own cache line. The median of five runs is:
+
+| Threads | Packed (s) | Padded (s) | Packed / padded |
+|---:|---:|---:|---:|
+| 1 | 0.156 | 0.160 | 0.97 |
+| 2 | 0.276 | 0.158 | 1.75 |
+| 4 | 0.402 | 0.164 | 2.45 |
+| 8 | 0.853 | 0.189 | 4.51 |
+
+<p class="caption">Table 6 - False-sharing microbenchmark. The total number of increments grows with the thread count (100M per thread); perfect scaling would keep the time near 0.16 s.</p>
+
+At one thread the two variants are identical, as they must be: there is no other core to invalidate the line. At eight threads the packed version is 4.5× slower, and it gets worse as threads are added, while the padded version stays near 0.16-0.19 s. This is the classic signature of false sharing: independent variables, no data race, but one cache line bouncing between cores. The production OpenMP code avoids it by making each thread's `stats_t` block 256 bytes (four cache lines) and aligning the array to 64 bytes. Without that padding, the per-thread high/low updates and Top-10 insertions would repeatedly invalidate each other's lines.
+
+**Memory bandwidth.** The compact input is 90 MB for 10,000,000 students. At the sequential analysis time of 0.365 s the loop touches about 0.24 GB/s; at 8 OpenMP threads (0.080 s) it touches about 1.1 GB/s, and the best hybrid reaches about 1.4 GB/s. A dual-channel DDR4 system of this class can sustain well over 20 GB/s, so the analysis loop is not bandwidth-bound. It is bound by the scalar dependency chain and branches in the per-row statistics. This also explains why Hyper-Threading helps only modestly: the second thread per core shares the same load/store units and L1/L2 caches, and the loop already issues a mix of loads, compares and branches rather than long vector operations.
+
+The read phase is a different regime: 238 MB in about 0.87 s is roughly 0.27 GB/s, consistent with parsing and copying from the page cache rather than with DRAM streaming. This is why the read time barely changes across versions and why it caps end-to-end speedup.
+
+**Cache footprint.** At 9 bytes per student, one 64-byte line holds about seven students. The static schedule gives each thread a contiguous range, so the hardware prefetcher sees a forward stream and the TLB sees a small number of 4 KB pages per chunk. A more natural layout - a struct of six `int`s per student - would occupy 24 bytes per student, 240 MB for the large dataset, 2.7× the traffic and fewer than three students per line. The compact layout is therefore both a memory-capacity and a cache-efficiency decision.
+
+**Limitation.** The Windows environment does not expose hardware performance counters through a portable tool, so cache misses and coherence traffic were not counted directly. The evidence above is timing-based: the controlled microbenchmark, the padding in the code, the measured bandwidth, and the scaling shape. On a Linux lab machine the same experiment can be repeated with `perf stat` to add cache-miss counts without changing the application.
+
 ---
 
 ## 6. Conclusion
