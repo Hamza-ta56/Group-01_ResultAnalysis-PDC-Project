@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="930" viewBox="0 0 1240 930" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#44546a"/>
+    </marker>
+    <marker id="arrowLight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7f8c9b"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="930" fill="#ffffff"/>
+
+  <text x="40" y="42" font-size="22" font-weight="700" fill="#1f3864">MPI and hybrid data distribution — P = 4 ranks</text>
+  <text x="40" y="68" font-size="13" fill="#4a5568">N = 10,000,000 students · compact arrays: 4-byte roll number + 5 one-byte marks per student (90 MB) · CSV on disk 238 MB, read once by rank 0</text>
+
+  <!-- Band 1 -->
+  <rect x="24" y="88" width="1192" height="26" rx="4" fill="#dbe5f1"/>
+  <text x="36" y="106" font-size="14" font-weight="700" fill="#1f3864">1 · DISTRIBUTE — counted in “read time”, not in the analysis timer</text>
+
+  <rect x="40" y="126" width="1160" height="62" rx="6" fill="#f7f9fc" stroke="#b4c6e7"/>
+  <text x="58" y="150" font-size="13.5" font-weight="700" fill="#1f3864">Rank 0: dataset_load()</text>
+  <text x="58" y="171" font-size="12.5" fill="#333333">one fread() of the whole file into a buffer · manual integer parser (no per-row sscanf) · CRLF/LF tolerant · malformed rows skipped with warnings</text>
+
+  <rect x="40" y="198" width="1160" height="54" rx="6" fill="#fff8e5" stroke="#e0c068"/>
+  <text x="58" y="220" font-size="12.5" font-family="Consolas, monospace" fill="#5c4400">base = N / P = 2,500,000      rem = N % P = 0      rows(r) = base + (r &lt; rem ? 1 : 0)      displ(r) = r * base + min(r, rem)</text>
+  <text x="58" y="241" font-size="12.5" font-family="Consolas, monospace" fill="#5c4400">Scatterv counts for marks = rows(r) * 5 (MPI_UNSIGNED_CHAR)      displacements for marks = displ(r) * 5</text>
+
+  <!-- scatter arrows and rank boxes -->
+  <g stroke="#44546a" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <line x1="167" y1="252" x2="167" y2="292"/>
+    <line x1="457" y1="252" x2="457" y2="292"/>
+    <line x1="747" y1="252" x2="747" y2="292"/>
+    <line x1="1037" y1="252" x2="1037" y2="292"/>
+  </g>
+  <text x="620" y="275" font-size="11.5" fill="#44546a" text-anchor="middle">MPI_Scatterv rolls (MPI_INT) + marks (MPI_UNSIGNED_CHAR × 5)</text>
+
+  <g>
+    <rect x="40" y="294" width="254" height="82" rx="6" fill="#e8f1fb" stroke="#2e75b6"/>
+    <text x="56" y="316" font-size="13" font-weight="700" fill="#1f3864">Rank 0 · 2,500,000 rows</text>
+    <text x="56" y="336" font-size="11.5" fill="#333333" font-family="Consolas, monospace">displ 0</text>
+    <text x="56" y="354" font-size="11.5" fill="#333333">also owns the original dataset</text>
+    <text x="56" y="369" font-size="11.5" fill="#333333">and performs Scatterv</text>
+
+    <rect x="330" y="294" width="254" height="82" rx="6" fill="#e8f1fb" stroke="#2e75b6"/>
+    <text x="346" y="316" font-size="13" font-weight="700" fill="#1f3864">Rank 1 · 2,500,000 rows</text>
+    <text x="346" y="336" font-size="11.5" fill="#333333" font-family="Consolas, monospace">displ 2,500,000</text>
+    <text x="346" y="354" font-size="11.5" fill="#333333">receives only its own slice</text>
+    <text x="346" y="369" font-size="11.5" fill="#333333">no access to other ranks’ memory</text>
+
+    <rect x="620" y="294" width="254" height="82" rx="6" fill="#e8f1fb" stroke="#2e75b6"/>
+    <text x="636" y="316" font-size="13" font-weight="700" fill="#1f3864">Rank 2 · 2,500,000 rows</text>
+    <text x="636" y="336" font-size="11.5" fill="#333333" font-family="Consolas, monospace">displ 5,000,000</text>
+    <text x="636" y="354" font-size="11.5" fill="#333333">uneven N: ranks &lt; rem get</text>
+    <text x="636" y="369" font-size="11.5" fill="#333333">one extra row (see formula)</text>
+
+    <rect x="910" y="294" width="254" height="82" rx="6" fill="#e8f1fb" stroke="#2e75b6"/>
+    <text x="926" y="316" font-size="13" font-weight="700" fill="#1f3864">Rank 3 · 2,500,000 rows</text>
+    <text x="926" y="336" font-size="11.5" fill="#333333" font-family="Consolas, monospace">displ 7,500,000</text>
+    <text x="926" y="354" font-size="11.5" fill="#333333">zero-row ranks keep sentinels</text>
+    <text x="926" y="369" font-size="11.5" fill="#333333">and cannot change the result</text>
+  </g>
+
+  <!-- Band 2 -->
+  <rect x="24" y="398" width="1192" height="26" rx="4" fill="#dbe5f1"/>
+  <text x="36" y="416" font-size="14" font-weight="700" fill="#1f3864">2 · COMPUTE — analysis timer starts after MPI_Barrier(MPI_COMM_WORLD)</text>
+
+  <g>
+    <rect x="40" y="436" width="254" height="162" rx="6" fill="#eaf5ea" stroke="#548235"/>
+    <text x="56" y="458" font-size="13" font-weight="700" fill="#2f4f1f">Rank 0 · hybrid: 4 threads</text>
+    <text x="56" y="477" font-size="11.5" fill="#333333">each thread: 625,000 rows (static)</text>
+    <text x="56" y="500" font-size="11.5" fill="#333333">• long long sums: total, s1…s5</text>
+    <text x="56" y="518" font-size="11.5" fill="#333333">• counts: pass1…pass5, passed, failed</text>
+    <text x="56" y="536" font-size="11.5" fill="#333333">• extreme: (mark, roll*10+subject)</text>
+    <text x="56" y="554" font-size="11.5" fill="#333333">• local Top-10: (roll, total/500)</text>
+    <text x="56" y="575" font-size="11.5" fill="#2f4f1f" font-style="italic">reductions + padded per-thread blocks</text>
+    <text x="56" y="590" font-size="11.5" fill="#2f4f1f" font-style="italic">no critical / atomic in the loop</text>
+
+    <rect x="330" y="436" width="254" height="162" rx="6" fill="#eaf5ea" stroke="#548235"/>
+    <text x="346" y="458" font-size="13" font-weight="700" fill="#2f4f1f">Rank 1 · hybrid: 4 threads</text>
+    <text x="346" y="477" font-size="11.5" fill="#333333">private slice only</text>
+    <text x="346" y="500" font-size="11.5" fill="#333333">• same eight statistics</text>
+    <text x="346" y="518" font-size="11.5" fill="#333333">• local min/max with sentinels</text>
+    <text x="346" y="536" font-size="11.5" fill="#333333">  max: mark −1, loc INT_MAX</text>
+    <text x="346" y="554" font-size="11.5" fill="#333333">  min: mark 101, loc INT_MAX</text>
+    <text x="346" y="575" font-size="11.5" fill="#2f4f1f" font-style="italic">OpenMP threads never call MPI</text>
+    <text x="346" y="590" font-size="11.5" fill="#2f4f1f" font-style="italic">(MPI_THREAD_FUNNELED)</text>
+
+    <rect x="620" y="436" width="254" height="162" rx="6" fill="#eaf5ea" stroke="#548235"/>
+    <text x="636" y="458" font-size="13" font-weight="700" fill="#2f4f1f">Rank 2 · hybrid: 4 threads</text>
+    <text x="636" y="477" font-size="11.5" fill="#333333">private slice only</text>
+    <text x="636" y="500" font-size="11.5" fill="#333333">• per-thread stats block padded</text>
+    <text x="636" y="518" font-size="11.5" fill="#333333">  to 64-byte cache lines</text>
+    <text x="636" y="536" font-size="11.5" fill="#333333">• merged deterministically</text>
+    <text x="636" y="554" font-size="11.5" fill="#333333">  after the parallel region</text>
+    <text x="636" y="575" font-size="11.5" fill="#2f4f1f" font-style="italic">MPI uses ranks with 1 thread</text>
+    <text x="636" y="590" font-size="11.5" fill="#2f4f1f" font-style="italic">in the pure MPI version</text>
+
+    <rect x="910" y="436" width="254" height="162" rx="6" fill="#eaf5ea" stroke="#548235"/>
+    <text x="926" y="458" font-size="13" font-weight="700" fill="#2f4f1f">Rank 3 · hybrid: 4 threads</text>
+    <text x="926" y="477" font-size="11.5" fill="#333333">private slice only</text>
+    <text x="926" y="500" font-size="11.5" fill="#333333">• Top-10 proof: a global top</text>
+    <text x="926" y="518" font-size="11.5" fill="#333333">  student is in the top 10 of the</text>
+    <text x="926" y="536" font-size="11.5" fill="#333333">  partition that owns them</text>
+    <text x="926" y="554" font-size="11.5" fill="#333333">• ties: smaller roll first</text>
+    <text x="926" y="575" font-size="11.5" fill="#2f4f1f" font-style="italic">compare integer totals, not</text>
+    <text x="926" y="590" font-size="11.5" fill="#2f4f1f" font-style="italic">floating-point averages</text>
+  </g>
+
+  <!-- arrow to combine -->
+  <g stroke="#7f8c9b" stroke-width="1.5" fill="none" marker-end="url(#arrowLight)">
+    <line x1="620" y1="606" x2="620" y2="642"/>
+  </g>
+  <text x="632" y="630" font-size="11.5" fill="#4a5568">collectives — master thread only, still inside the analysis timer</text>
+
+  <!-- Band 3 -->
+  <rect x="24" y="650" width="1192" height="26" rx="4" fill="#dbe5f1"/>
+  <text x="36" y="668" font-size="14" font-weight="700" fill="#1f3864">3 · COMBINE — collectives, still inside the analysis timer</text>
+
+  <g font-size="11.5">
+    <rect x="40" y="690" width="262" height="78" rx="6" fill="#fdf1e7" stroke="#c55a11"/>
+    <text x="54" y="711" font-size="12.5" font-weight="700" fill="#843c0c">MPI_Reduce · MPI_SUM</text>
+    <text x="54" y="730" fill="#333333">14 × long long: students, total,</text>
+    <text x="54" y="746" fill="#333333">s1…s5, pass1…pass5, passed, failed</text>
+
+    <rect x="326" y="690" width="262" height="78" rx="6" fill="#fdf1e7" stroke="#c55a11"/>
+    <text x="340" y="711" font-size="12.5" font-weight="700" fill="#843c0c">MAXLOC / MINLOC · MPI_2INT</text>
+    <text x="340" y="730" fill="#333333">pair = (mark, roll*10+subject);</text>
+    <text x="340" y="746" fill="#333333">ties choose the smaller location</text>
+
+    <rect x="612" y="690" width="262" height="78" rx="6" fill="#fdf1e7" stroke="#c55a11"/>
+    <text x="626" y="711" font-size="12.5" font-weight="700" fill="#843c0c">MPI_Gather · 20 ints/rank</text>
+    <text x="626" y="730" fill="#333333">each rank’s Top-10 as (roll,total);</text>
+    <text x="626" y="746" fill="#333333">rank 0 merges and re-sorts</text>
+
+    <rect x="898" y="690" width="266" height="78" rx="6" fill="#fdf1e7" stroke="#c55a11"/>
+    <text x="912" y="711" font-size="12.5" font-weight="700" fill="#843c0c">MPI_Reduce · MPI_MAX</text>
+    <text x="912" y="730" fill="#333333">slowest rank’s local analysis time</text>
+    <text x="912" y="746" fill="#333333">is the reported analysis time</text>
+  </g>
+
+  <g stroke="#7f8c9b" stroke-width="1.5" fill="none" marker-end="url(#arrowLight)">
+    <line x1="302" y1="729" x2="326" y2="729"/>
+    <line x1="588" y1="729" x2="612" y2="729"/>
+    <line x1="874" y1="729" x2="898" y2="729"/>
+    <line x1="620" y1="768" x2="620" y2="790"/>
+  </g>
+
+  <rect x="300" y="794" width="640" height="86" rx="6" fill="#1f3864"/>
+  <text x="620" y="818" font-size="13.5" font-weight="700" fill="#ffffff" text-anchor="middle">Rank 0 only: merge, finalize, print</text>
+  <text x="620" y="839" font-size="11.5" fill="#dbe5f1" text-anchor="middle">merge all Top-10 lists (higher total, then smaller roll) · decode location · divide sums once · canonical 9 lines to stdout</text>
+  <text x="620" y="860" font-size="11.5" fill="#dbe5f1" text-anchor="middle">other ranks print nothing; all ranks contributed their partial results</text>
+
+  <text x="40" y="912" font-size="11.5" fill="#6b7280">Pure MPI: one thread per rank, analysis loop calls stats_add_row(). Hybrid: T OpenMP threads per rank, reduction-based loop + padded per-thread stats.</text>
+</svg>
