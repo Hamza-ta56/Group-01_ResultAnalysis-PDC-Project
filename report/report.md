@@ -342,6 +342,41 @@ The residual serial work is small in absolute terms: merging ten Top-10 lists an
 
 If Amdahl's law is applied to **total** time instead of analysis time, the picture is starker. The serial read is 0.873 s of the 1.231 s sequential total, i.e. `f ≈ 0.71`. With p = 8 the best possible total speedup would be `1 / (0.71 + 0.29/8) ≈ 1.34×`; the measured 1.29× is close to that bound. This is the honest headline: parallelising the analysis cannot make the program much faster end-to-end until the input path is parallelised or the file is converted to a faster format (which the project forbids for submitted results).
 
+### 5.3 How much of the MPI time is communication?
+
+The distribution cost is visible by comparing read times at the same worker count. On the large dataset, OpenMP 8 reads in 0.876 s and MPI 8 in 0.918 s; the extra 0.042 s (4.8%) is rank-0 parsing plus two `Scatterv` calls and the barrier. Hybrid 8×1 reads in 0.890 s, between the two.
+
+Inside the analysis phase, communication is the three collectives plus the final timing reduction. Comparing four workers on the large dataset:
+
+```text
+MPI p=4 analysis      0.1171 s
+OpenMP p=4 analysis   0.1040 s
+difference            0.0131 s  ≈ 12.6% of the MPI analysis time
+```
+
+At eight workers the difference disappears within noise: MPI 0.0787 s versus OpenMP 0.0800 s (−1.6%). The collectives are tree-based inside MS-MPI and their payload is tiny: 14 `long long` values, two 2-integer pairs, and 8 × 20 integers. The cost is latency and synchronisation, not bandwidth. At four workers there is enough work per rank for synchronisation to be visible; at eight workers each rank has less work, but the communication also has more parallel slack and the measured medians are dominated by other overheads.
+
+The clearest evidence that communication hurts when work per rank is small comes from the small dataset. With 100,000 rows and 8 ranks each rank handles 12,500 rows, about 0.25 ms of analysis. Total time rises from 0.0127 s at p = 2 to 0.0153 s at p = 8, a 21% regression, and MPI is 18% slower than OpenMP 8 end-to-end. On one machine, MPI becomes slower than OpenMP when (a) rows per rank are small, (b) the process count exceeds the physical core count so ranks contend for cores, or (c) the dataset is small enough that process launch and collectives dominate. On the large dataset MPI is not slower in analysis at eight workers, but it is still 2.5% slower end-to-end because of scatter.
+
+### 5.4 Which hybrid combination works best, and why?
+
+Measured on the large dataset (median analysis time, five runs):
+
+| Combination | Workers | Analysis (s) | Speedup | Efficiency (%) |
+|---|---:|---:|---:|---:|
+| 1 process × 8 threads | 8 | 0.0653 | 5.59 | 69.9 |
+| 2 processes × 4 threads | 8 | 0.0672 | 5.43 | 67.9 |
+| 4 processes × 2 threads | 8 | 0.0659 | 5.54 | 69.3 |
+| 8 processes × 1 thread | 8 | 0.0627 | 5.82 | 72.7 |
+
+<p class="caption">Table 5 - Hybrid combinations on the large dataset.</p>
+
+The nominal winner is 8×1 at 0.0627 s. That result needs a careful interpretation: with one thread per rank the program is not really hybrid, it is the MPI version with an OpenMP loop of one iteration group. Its 19% advantage over `bin/mpi` at p = 8 is a code-path effect, not a distribution effect: `bin/mpi` calls `stats_add_row()` for every row (sums, pass counts and extremes in one call), while `bin/hybrid` and `bin/omp` inline the counters into reduction variables and call only `stats_add_aggregates()` for extremes and Top 10. The measured 0.0627 s therefore mainly says that the inlined loop is faster than the helper call, not that one-thread MPI is a better parallel design.
+
+Among the combinations that genuinely use threads, the four results span 0.0653-0.0672 s, a 3% range that is inside the run-to-run variation (single hybrid runs ranged from 0.0625 s to 0.1071 s). They are statistically tied. The reasonable choice on this machine is **4 processes × 2 threads** or **2 processes × 4 threads**: four physical cores each run one rank, the second thread uses the sibling logical processor, and the number of ranks (and therefore collective messages) is smaller than in 8×1. The 1×8 configuration is effectively pure OpenMP plus MPI initialisation and brings no benefit on a single node.
+
+The deeper lesson is that hybrid programming pays off on a cluster, not on one workstation. On one node, all workers already share memory, so adding processes only adds copies and synchronisation. On a cluster, a hybrid layout with one rank per socket or NUMA node and several threads per rank reduces the number of MPI ranks, the number of messages and the amount of duplicated data, while still using all cores inside each node.
+
 ### 5.5 False sharing, memory bandwidth and cache behaviour
 
 **False sharing experiment.** A separate microbenchmark (`experiments/false_sharing.c`, built with `make false-sharing`) isolates the effect. Each thread increments a counter 100,000,000 times. In the *packed* variant the counters are adjacent `long long` variables, so four or eight counters share one 64-byte line; in the *padded* variant each counter occupies its own cache line. The median of five runs is:
