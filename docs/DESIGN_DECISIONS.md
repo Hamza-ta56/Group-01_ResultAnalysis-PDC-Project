@@ -58,3 +58,27 @@ TIMING read=... analysis=... total=...
 ## Planned next steps
 
 The hybrid MPI and OpenMP version, correctness automation, benchmarks, graphs, and report are added in later milestones.
+
+## Worked example of the uneven split
+
+For n = 100003 rows and p = 4 ranks:
+
+```
+base = 100003 / 4 = 25000
+rem  = 100003 % 4 = 3
+
+rows(0) = 25001
+rows(1) = 25001
+rows(2) = 25001
+rows(3) = 25000
+
+row_offset(0) = 0
+row_offset(1) = 25001
+row_offset(2) = 50002
+row_offset(3) = 75003
+```
+
+The first three ranks take the extra row. Mark counts are `rows(r) * 5` and
+mark offsets are `row_offset(r) * 5`. Rank 3 therefore starts at mark 375015
+and receives 125000 marks. The four row counts sum to 100003, and the last
+mark offset plus its count is 500015, which equals `n * 5`.
