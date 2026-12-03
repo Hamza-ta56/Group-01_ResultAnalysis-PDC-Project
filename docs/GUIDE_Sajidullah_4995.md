@@ -334,6 +334,8 @@ done
 
 All must print `Students: 100000`. Then run the full correctness script.
 
+On 3 December 2026 the odd counts 3, 5 and 7 were also run on the small dataset; each printed `Students: 100000`.
+
 ---
 
 ## 7. Exact files you should edit
