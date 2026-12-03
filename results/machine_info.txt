@@ -1,16 +1,22 @@
 ===== Machine information =====
-Collected: 2026-11-24 11:12:59 UTC
+Collected: 2026-11-12 12:22:47 UTC
 
 --- Operating system ---
-MINGW64_NT-10.0-26300 HAMZA-TAHIR 3.6.6-1cdd4371.x86_64 2026-01-15 22:20 UTC x86_64 Msys
-Caption        : Microsoft Windows 11 Pro
-Version        : 10.0.26300
+MINGW64_NT-10.0-22631 SaJiDs-Laptop 3.6.10-c770e1b9.x86_64 2026-09-26 06:38 UTC x86_64 Msys
+NAME=MSYS2
+ID=msys2
+PRETTY_NAME="MSYS2"
+ID_LIKE="cygwin arch"
+HOME_URL="https://www.msys2.org"
+BUG_REPORT_URL="https://github.com/msys2/MSYS2-packages/issues"
+Caption        : Microsoft Windows 11 Pro for Workstations
+Version        : 10.0.22631
 OSArchitecture : 64-bit
 
 --- CPU ---
 
 
-Name                      : Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz
+Name                      : Intel(R) Xeon(R) CPU E3-1545M v5 @ 2.90GHz
 NumberOfCores             : 4
 NumberOfLogicalProcessors : 8
 
@@ -21,18 +27,20 @@ nproc: 8
 --- Memory ---
 
 
-TotalPhysicalMemory : 8386813952
+TotalPhysicalMemory : 17020731392
 
 
 
 
 --- Compilers and MPI ---
-gcc.exe (MinGW.org GCC Build-2) 9.2.0
-mpicc path: <none; Makefile falls back to tools/mpicc>
+gcc.exe (Rev6, Built by MSYS2 project) 16.2.0
+mpicc path: /ucrt64/bin/mpicc
+mpicc backend: cc.exe (Rev6, Built by MSYS2 project) 16.2.0
 launcher: Microsoft MPI (mpiexec), via tools/mpirun shim
+MS-MPI version: 10.1.12498.52
 
 --- OpenMP ---
 OMP_NUM_THREADS=<unset: runtime default>
 
 --- Python (plotting only) ---
-Python 3.13.7
+Python 3.14.2
