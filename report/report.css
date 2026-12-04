@@ -1,0 +1,208 @@
+/* report.css - print/HTML styling for the CS-401 semester project report.
+ * Used by scripts/make_report_pdf.sh (pandoc -> HTML -> Edge headless -> PDF).
+ */
+
+@page {
+    size: A4;
+    margin: 14mm 13mm 15mm 13mm;
+}
+
+html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+body {
+    font-family: "Segoe UI", Calibri, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9.3pt;
+    line-height: 1.36;
+    color: #1f2328;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+/* ---------------------------------------------------------------- headings */
+h1.title {
+    font-size: 20pt;
+    line-height: 1.2;
+    color: #1f3864;
+    text-align: center;
+    margin: 0 0 4mm 0;
+}
+
+p.subtitle {
+    text-align: center;
+    font-size: 12pt;
+    color: #2e75b6;
+    margin: 0 0 2mm 0;
+}
+
+p.meta {
+    text-align: center;
+    font-size: 9.6pt;
+    color: #4a5568;
+    margin: 0 0 1mm 0;
+}
+
+h1 {
+    font-size: 15.5pt;
+    color: #1f3864;
+    border-bottom: 1.4pt solid #1f3864;
+    padding-bottom: 1.2mm;
+    margin: 5mm 0 2.5mm 0;
+    page-break-after: avoid;
+}
+
+h2 {
+    font-size: 12pt;
+    color: #2e5c8a;
+    margin: 4mm 0 1.6mm 0;
+    page-break-after: avoid;
+}
+
+h3 {
+    font-size: 11pt;
+    color: #333f50;
+    margin: 4mm 0 1.5mm 0;
+    page-break-after: avoid;
+}
+
+p {
+    margin: 0 0 2.4mm 0;
+    text-align: justify;
+    hyphens: auto;
+}
+
+/* ------------------------------------------------------------------ tables */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 2.5mm 0 5mm 0;
+    font-size: 7.9pt;
+    page-break-inside: avoid;
+}
+
+thead th {
+    background: #1f3864;
+    color: #ffffff;
+    font-weight: 600;
+    padding: 1.3mm 1.2mm;
+    border: 0.4pt solid #1f3864;
+    text-align: left;
+}
+
+tbody td {
+    padding: 0.8mm 1.1mm;
+    border: 0.4pt solid #c9d3e0;
+}
+
+tbody tr:nth-child(even) td {
+    background: #f2f6fb;
+}
+
+tbody tr.best td {
+    font-weight: 600;
+    background: #fff4d6;
+}
+
+caption, p.caption {
+    font-size: 8.8pt;
+    color: #4a5568;
+    text-align: center;
+    margin: -2.5mm 0 5mm 0;
+    font-style: italic;
+}
+
+/* ------------------------------------------------------------------ figures */
+figure {
+    margin: 1.5mm 0 2mm 0;
+    page-break-inside: avoid;
+    text-align: center;
+}
+
+figure img {
+    max-width: 56%;
+    height: auto;
+}
+
+figure img.wide {
+    max-width: 98%;
+}
+
+figcaption {
+    font-size: 8.4pt;
+    color: #4a5568;
+    font-style: italic;
+    margin-top: 1mm;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* --------------------------------------------------------------------- code */
+code {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 8.8pt;
+    background: #f2f3f5;
+    padding: 0.2mm 0.8mm;
+    border-radius: 1.5pt;
+}
+
+pre {
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 7.8pt;
+    line-height: 1.28;
+    background: #f6f8fa;
+    border: 0.4pt solid #d0d7de;
+    border-left: 2.4pt solid #2e75b6;
+    padding: 2.4mm 3mm;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    page-break-inside: avoid;
+    margin: 2.5mm 0 4mm 0;
+}
+
+pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+}
+
+/* -------------------------------------------------------------------- lists */
+ul, ol {
+    margin: 0 0 2.6mm 0;
+    padding-left: 6mm;
+}
+
+li {
+    margin-bottom: 0.9mm;
+}
+
+/* ------------------------------------------------------------------- blocks */
+blockquote {
+    margin: 2.5mm 0;
+    padding: 2mm 3.5mm;
+    border-left: 2.4pt solid #8faadc;
+    background: #f7f9fc;
+    color: #333f50;
+}
+
+.pagebreak {
+    page-break-before: always;
+}
+
+hr {
+    border: none;
+    border-top: 0.5pt solid #c9d3e0;
+    margin: 4mm 0;
+}
+
+.small {
+    font-size: 9pt;
+    color: #4a5568;
+}
+
+strong {
+    color: #111827;
+}
