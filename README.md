@@ -262,6 +262,15 @@ speedup is only 1.29× because the 238 MB read is serial and takes 0.87 to 0.92 
 The small dataset takes 1 to 4 ms of analysis, which is at the 1 ms Windows timer
 resolution, so its speedups are quantised and are not used as scaling evidence.
 
+Two further points come from the analysis. The fastest hybrid row (8x1) is not
+extra parallelism: with one thread per rank it is MPI with an OpenMP loop of one
+group, and its advantage over `bin/mpi` comes from the inlined analysis loop, not
+from distribution, so the genuine hybrid choices (2x4 and 4x2) are statistically
+tied. The false-sharing microbenchmark gives a median of 0.853 s for packed
+counters and 0.189 s for padded counters at eight threads (800 million increments,
+five runs), which is why every per-thread block in the production code is padded
+to 256 bytes.
+
 ---
 
 ## 9. Machine used for the submitted results
