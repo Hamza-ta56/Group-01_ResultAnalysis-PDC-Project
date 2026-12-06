@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # scripts/package.sh - build the submission ZIP.
 #
-# Usage:  GROUP=Group07 bash scripts/package.sh
-#         (or: make package GROUP=Group07)
+# Usage:  GROUP=Group-01 bash scripts/package.sh
+#         (or: make package GROUP=Group-01)
 #
 # The ZIP never contains generated datasets, binaries, object files or
 # per-run output spam.  It does contain every result CSV, graph and log.

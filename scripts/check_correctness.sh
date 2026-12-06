@@ -66,19 +66,15 @@ for ds in $DATASETS; do
     done
 
     echo "--- $ds: hybrid ---"
-    if [ ! -f "$BINHYB" ]; then
-        echo "skip hybrid: bin/hybrid not built"
-    else
-        for combo in "1 8" "2 4" "4 2" "8 1"; do
-            p="${combo% *}"
-            t="${combo#* }"
-            ( export OMP_NUM_THREADS="$t"
-              run_mpi "$p" "$BINHYB" "$csv" ) \
-                2>"$LOG/${ds}_hybrid_${p}x${t}.err" \
-                | strip_time > "$LOG/${ds}_hybrid_${p}x${t}.out"
-            check_one "hybrid ${p}x${t}" "$ds" "$LOG/${ds}_hybrid_${p}x${t}.out"
-        done
-    fi
+    for combo in "1 8" "2 4" "4 2" "8 1"; do
+        p="${combo% *}"
+        t="${combo#* }"
+        ( export OMP_NUM_THREADS="$t"
+          run_mpi "$p" "$BINHYB" "$csv" ) \
+            2>"$LOG/${ds}_hybrid_${p}x${t}.err" \
+            | strip_time > "$LOG/${ds}_hybrid_${p}x${t}.out"
+        check_one "hybrid ${p}x${t}" "$ds" "$LOG/${ds}_hybrid_${p}x${t}.out"
+    done
 done
 
 echo "=============================================================="

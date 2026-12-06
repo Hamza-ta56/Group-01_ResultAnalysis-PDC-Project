@@ -56,13 +56,10 @@ timing_field() {
 }
 
 require_binaries() {
-    for b in "$BINSEQ" "$BINOMP" "$BINMPI"; do
+    for b in "$BINSEQ" "$BINOMP" "$BINMPI" "$BINHYB"; do
         if [ ! -f "$b" ]; then
             echo "error: missing $b - run 'make all' first" >&2
             exit 1
         fi
     done
-    if [ ! -f "$BINHYB" ]; then
-        echo "note: $BINHYB is not built yet; hybrid runs will be skipped" >&2
-    fi
 }

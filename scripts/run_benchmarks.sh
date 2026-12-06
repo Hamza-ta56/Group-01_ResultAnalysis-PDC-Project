@@ -82,14 +82,11 @@ for ds in $DATASETS; do
     run_case "$ds" seq 1 1 "$csv"
     for t in 1 2 4 8; do run_case "$ds" omp 1 "$t" "$csv"; done
     for p in 1 2 4 8; do run_case "$ds" mpi "$p" 1 "$csv"; done
-    if [ ! -f "$BINHYB" ]; then
-        echo "skip hybrid: bin/hybrid not built"
-    else
-        for combo in "1 8" "2 4" "4 2" "8 1"; do
-            p="${combo% *}"; th="${combo#* }"
-            run_case "$ds" hybrid "$p" "$th" "$csv"
-        done
-    fi
+    for combo in "1 8" "2 4" "4 2" "8 1"; do
+        p="${combo% *}"
+        th="${combo#* }"
+        run_case "$ds" hybrid "$p" "$th" "$csv"
+    done
 done
 
 echo "done: $RAW"
